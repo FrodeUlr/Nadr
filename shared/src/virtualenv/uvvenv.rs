@@ -34,6 +34,22 @@ pub struct UvVenv<'a> {
     pub installed_packages: Vec<String>,
 }
 
+fn unix_venv_activation_command(shell: &processes::Shell, venv_bin_path: &str) -> (String, String) {
+    let (activation_script, source_command) = if matches!(shell, processes::Shell::Fish) {
+        ("activate.fish", "source")
+    } else {
+        ("activate", ".")
+    };
+    let venv_path = format!("{}/{}", venv_bin_path, activation_script);
+    let command = format!(
+        "{} {} && {} -i",
+        source_command,
+        venv_path,
+        shell.executable()
+    );
+    (command, venv_path)
+}
+
 impl<'a> Create for UvVenv<'a> {
     async fn create(&self) -> Result<()> {
         // Validate venv name
@@ -615,10 +631,10 @@ impl<'a> UvVenv<'a> {
                 venv_path,
             )
         } else {
-            let venv_path = format!("{}/{}/bin/activate", path, self.name);
+            let venv_bin_path = format!("{}/{}/bin", path, self.name);
+            let (venv_cmd, venv_path) = unix_venv_activation_command(&shell, &venv_bin_path);
             // Return the command string to execute. The -c flag will be added by activate_venv_shell.
             // This constructs a command that sources the activation script and starts an interactive shell.
-            let venv_cmd = format!(". {} && {} -i", venv_path, shell.executable());
             (vec![venv_cmd], venv_path)
         };
 
@@ -722,11 +738,25 @@ mod tests {
         } else {
             let result = venv.get_shell_cmd();
             assert!(result.is_ok());
-            let (_shell, cmd, path) = result.unwrap();
+            let (shell, cmd, path) = result.unwrap();
+            let activation_script = if matches!(shell, processes::Shell::Fish) {
+                "activate.fish"
+            } else {
+                "activate"
+            };
             assert_eq!(cmd.len(), 1);
             assert!(cmd[0].contains("activate"));
-            assert!(path.ends_with("activate"));
+            assert!(path.ends_with(activation_script));
         }
+    }
+
+    #[test]
+    fn test_get_shell_cmd_fish_uses_fish_activation_script() {
+        let (command, venv_path) =
+            unix_venv_activation_command(&processes::Shell::Fish, "/venvs/my-api/bin");
+
+        assert_eq!(venv_path, "/venvs/my-api/bin/activate.fish");
+        assert_eq!(command, "source /venvs/my-api/bin/activate.fish && fish -i");
     }
 
     // ── set_python_version ───────────────────────────────────────────────────
