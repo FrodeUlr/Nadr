@@ -1,11 +1,11 @@
 use thiserror::Error;
 
-/// The unified error type used throughout the Pylot workspace.
+/// The unified error type used throughout the Nadr workspace.
 ///
 /// Every public API returns [`Result<T>`] which is an alias for
-/// `std::result::Result<T, PylotError>`.
+/// `std::result::Result<T, NadrError>`.
 #[derive(Error, Debug)]
-pub enum PylotError {
+pub enum NadrError {
     /// Wraps a standard [`std::io::Error`].
     #[error("IO error: {0}")]
     Io(#[from] std::io::Error),
@@ -37,7 +37,7 @@ pub enum PylotError {
     EnvVarNotSet(String),
 
     /// A filesystem path operation failed for a reason not covered by
-    /// [`PylotError::Io`].
+    /// [`NadrError::Io`].
     #[error("Path error: {0}")]
     PathError(String),
 
@@ -55,25 +55,25 @@ pub enum PylotError {
     Other(String),
 }
 
-impl From<String> for PylotError {
+impl From<String> for NadrError {
     fn from(s: String) -> Self {
-        PylotError::Other(s)
+        NadrError::Other(s)
     }
 }
 
-impl From<&str> for PylotError {
+impl From<&str> for NadrError {
     fn from(s: &str) -> Self {
-        PylotError::Other(s.to_string())
+        NadrError::Other(s.to_string())
     }
 }
 
-impl From<Box<dyn std::error::Error>> for PylotError {
+impl From<Box<dyn std::error::Error>> for NadrError {
     fn from(e: Box<dyn std::error::Error>) -> Self {
-        PylotError::Other(e.to_string())
+        NadrError::Other(e.to_string())
     }
 }
 
-pub type Result<T> = std::result::Result<T, PylotError>;
+pub type Result<T> = std::result::Result<T, NadrError>;
 
 #[cfg(test)]
 mod tests {
@@ -82,32 +82,32 @@ mod tests {
     #[test]
     fn test_io_error_display() {
         let io_err = std::io::Error::other("disk full");
-        let err = PylotError::Io(io_err);
+        let err = NadrError::Io(io_err);
         assert!(err.to_string().contains("IO error:"));
         assert!(err.to_string().contains("disk full"));
     }
 
     #[test]
     fn test_command_execution_display() {
-        let err = PylotError::CommandExecution("exit code 1".to_string());
+        let err = NadrError::CommandExecution("exit code 1".to_string());
         assert_eq!(err.to_string(), "Command execution failed: exit code 1");
     }
 
     #[test]
     fn test_venv_not_found_display() {
-        let err = PylotError::VenvNotFound("myenv".to_string());
+        let err = NadrError::VenvNotFound("myenv".to_string());
         assert_eq!(err.to_string(), "Virtual environment not found: myenv");
     }
 
     #[test]
     fn test_venv_exists_display() {
-        let err = PylotError::VenvExists("myenv".to_string());
+        let err = NadrError::VenvExists("myenv".to_string());
         assert_eq!(err.to_string(), "Virtual environment already exists: myenv");
     }
 
     #[test]
     fn test_invalid_venv_name_display() {
-        let err = PylotError::InvalidVenvName("bad/name".to_string());
+        let err = NadrError::InvalidVenvName("bad/name".to_string());
         assert_eq!(
             err.to_string(),
             "Invalid virtual environment name: bad/name"
@@ -116,67 +116,67 @@ mod tests {
 
     #[test]
     fn test_invalid_package_name_display() {
-        let err = PylotError::InvalidPackageName("bad;pkg".to_string());
+        let err = NadrError::InvalidPackageName("bad;pkg".to_string());
         assert_eq!(err.to_string(), "Invalid package name: bad;pkg");
     }
 
     #[test]
     fn test_env_var_not_set_display() {
-        let err = PylotError::EnvVarNotSet("SHELL".to_string());
+        let err = NadrError::EnvVarNotSet("SHELL".to_string());
         assert_eq!(err.to_string(), "Environment variable not set: SHELL");
     }
 
     #[test]
     fn test_path_error_display() {
-        let err = PylotError::PathError("no such path".to_string());
+        let err = NadrError::PathError("no such path".to_string());
         assert_eq!(err.to_string(), "Path error: no such path");
     }
 
     #[test]
     fn test_settings_error_display() {
-        let err = PylotError::Settings("missing key".to_string());
+        let err = NadrError::Settings("missing key".to_string());
         assert_eq!(err.to_string(), "Settings error: missing key");
     }
 
     #[test]
     fn test_cancelled_display() {
-        let err = PylotError::Cancelled;
+        let err = NadrError::Cancelled;
         assert_eq!(err.to_string(), "Cancelled by user");
     }
 
     #[test]
     fn test_other_display() {
-        let err = PylotError::Other("something went wrong".to_string());
+        let err = NadrError::Other("something went wrong".to_string());
         assert_eq!(err.to_string(), "something went wrong");
     }
 
     #[test]
     fn test_from_string() {
-        let err: PylotError = "from str literal".to_string().into();
-        assert!(matches!(err, PylotError::Other(_)));
+        let err: NadrError = "from str literal".to_string().into();
+        assert!(matches!(err, NadrError::Other(_)));
         assert_eq!(err.to_string(), "from str literal");
     }
 
     #[test]
     fn test_from_str_slice() {
-        let err: PylotError = "from &str".into();
-        assert!(matches!(err, PylotError::Other(_)));
+        let err: NadrError = "from &str".into();
+        assert!(matches!(err, NadrError::Other(_)));
         assert_eq!(err.to_string(), "from &str");
     }
 
     #[test]
     fn test_from_box_dyn_error() {
         let boxed: Box<dyn std::error::Error> = "boxed error".into();
-        let err: PylotError = boxed.into();
-        assert!(matches!(err, PylotError::Other(_)));
+        let err: NadrError = boxed.into();
+        assert!(matches!(err, NadrError::Other(_)));
         assert_eq!(err.to_string(), "boxed error");
     }
 
     #[test]
     fn test_from_io_error() {
         let io_err = std::io::Error::other("io failure");
-        let err: PylotError = io_err.into();
-        assert!(matches!(err, PylotError::Io(_)));
+        let err: NadrError = io_err.into();
+        assert!(matches!(err, NadrError::Io(_)));
     }
 
     #[test]
@@ -187,13 +187,13 @@ mod tests {
 
     #[test]
     fn test_result_err() {
-        let r: Result<i32> = Err(PylotError::Cancelled);
+        let r: Result<i32> = Err(NadrError::Cancelled);
         assert!(r.is_err());
     }
 
     #[test]
     fn test_debug_format() {
-        let err = PylotError::VenvNotFound("env1".to_string());
+        let err = NadrError::VenvNotFound("env1".to_string());
         let debug_str = format!("{:?}", err);
         assert!(debug_str.contains("VenvNotFound"));
     }

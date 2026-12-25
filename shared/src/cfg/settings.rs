@@ -14,14 +14,14 @@ use std::{
 /// # Example `settings.toml`
 ///
 /// ```toml
-/// venvs_path = "~/pylot/venvs"
+/// venvs_path = "~/nadr/venvs"
 /// default_pkgs = ["numpy", "requests"]
 /// ```
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct Settings {
     /// The directory where managed virtual environments are stored.
     ///
-    /// Tilde expansion is applied, so `~/pylot/venvs` works on all platforms.
+    /// Tilde expansion is applied, so `~/nadr/venvs` works on all platforms.
     #[serde(default = "default_venv_path")]
     pub venvs_path: String,
     /// Packages that are installed automatically when a virtual environment is
@@ -31,7 +31,7 @@ pub struct Settings {
 }
 
 fn default_venv_path() -> String {
-    String::from("~/pylot/venvs")
+    String::from("~/nadr/venvs")
 }
 
 static SETTINGS: LazyLock<Mutex<Settings>> = LazyLock::new(|| Mutex::new(Settings::default()));
@@ -152,18 +152,18 @@ mod tests {
     fn test_default_venv_path() {
         logger::initialize_logger(log::LevelFilter::Trace);
         let settings = Settings::default();
-        assert_eq!(settings.venvs_path, "~/pylot/venvs");
+        assert_eq!(settings.venvs_path, "~/nadr/venvs");
     }
 
     #[test]
     fn test_validate_venv_path() {
         logger::initialize_logger(log::LevelFilter::Trace);
         let settings = Settings {
-            venvs_path: "~/pylot/venvs".to_string(),
+            venvs_path: "~/nadr/venvs".to_string(),
             default_pkgs: vec![],
         };
         settings.validate_venv_path();
-        let expected_path = shellexpand::tilde("~/pylot/venvs").to_string();
+        let expected_path = shellexpand::tilde("~/nadr/venvs").to_string();
         assert!(Path::new(&expected_path).exists());
     }
 
@@ -171,12 +171,12 @@ mod tests {
     fn test_get_settings() {
         logger::initialize_logger(log::LevelFilter::Trace);
         let settings = Settings {
-            venvs_path: "~/pylot/venvs".to_string(),
+            venvs_path: "~/nadr/venvs".to_string(),
             default_pkgs: vec![],
         };
         let settings_lock = Mutex::new(settings);
         let settings = settings_lock.lock().unwrap();
-        assert_eq!(settings.venvs_path, "~/pylot/venvs");
+        assert_eq!(settings.venvs_path, "~/nadr/venvs");
     }
 
     #[test]
@@ -192,7 +192,7 @@ mod tests {
         logger::initialize_logger(log::LevelFilter::Trace);
         Settings::init().await;
         let settings = Settings::get_settings();
-        assert_eq!(settings.venvs_path, "~/pylot/venvs");
+        assert_eq!(settings.venvs_path, "~/nadr/venvs");
     }
 
     #[test]
@@ -216,7 +216,7 @@ mod tests {
         "#;
 
         let settings: Settings = toml::from_str(toml_str).unwrap();
-        assert_eq!(settings.venvs_path, "~/pylot/venvs");
+        assert_eq!(settings.venvs_path, "~/nadr/venvs");
         assert_eq!(settings.default_pkgs, vec!["requests"]);
     }
 
@@ -235,7 +235,7 @@ mod tests {
     #[test]
     fn test_get_exe_dir() {
         logger::initialize_logger(log::LevelFilter::Trace);
-        let fake_current_exe = || Ok(PathBuf::from("/usr/local/bin/pylot"));
+        let fake_current_exe = || Ok(PathBuf::from("/usr/local/bin/nadr"));
         let exe_dir = Settings::get_exe_dir(fake_current_exe);
         assert_eq!(exe_dir, PathBuf::from("/usr/local/bin"));
     }

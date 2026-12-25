@@ -4,10 +4,10 @@ Generated: 2026-03-20
 
 ## Overview
 
-Pylot is a Rust workspace with three crates organized around a simple adapter-to-core split:
+Nadr is a Rust workspace with three crates organized around a simple adapter-to-core split:
 
-- `pylot`: command-line frontend and public application API.
-- `pylot-tui`: terminal UI frontend.
+- `nadr`: command-line frontend and public application API.
+- `nadr-tui`: terminal UI frontend.
 - `shared`: reusable core and infrastructure services used by both frontends.
 
 The implemented style is a layered modular monolith rather than separate services:
@@ -24,8 +24,8 @@ flowchart LR
     User[User]
 
     subgraph Frontends[Frontend Crates]
-        CLIBin[pylot/src/main.rs\nCLI entrypoint]
-        CLIApi[pylot/src/lib.rs\napp orchestration API]
+        CLIBin[nadr/src/main.rs\nCLI entrypoint]
+        CLIApi[nadr/src/lib.rs\napp orchestration API]
         TUILib[tui/src/lib.rs\nTUI runtime loop]
         TUIState[tui/src/app.rs\nstate and actions]
         TUIRender[tui/src/ui.rs\nrendering]
@@ -151,8 +151,8 @@ flowchart TD
 
 ## Architectural Boundaries
 
-- `pylot/src/main.rs` is the executable adapter. It parses commands, initializes settings/logging, and dispatches into the library API or TUI.
-- `pylot/src/lib.rs` is the application orchestration layer for CLI operations. It validates inputs, enforces flow, and delegates execution to shared components.
+- `nadr/src/main.rs` is the executable adapter. It parses commands, initializes settings/logging, and dispatches into the library API or TUI.
+- `nadr/src/lib.rs` is the application orchestration layer for CLI operations. It validates inputs, enforces flow, and delegates execution to shared components.
 - `shared/src/virtualenv/uvvenv.rs` contains the concrete virtual environment lifecycle behavior.
 - `shared/src/virtualenv/venvmanager.rs` centralizes discovery, selection, and table rendering for environments.
 - `shared/src/uv/uvctrl.rs` encapsulates UV installation, update, uninstall, and availability checks.
@@ -170,8 +170,8 @@ flowchart TD
 
 ## Extension Guidance
 
-- Add new end-user commands in `pylot/src/cli/cmds.rs` and dispatch them from `pylot/src/main.rs`.
-- Keep orchestration in `pylot/src/lib.rs` small; move reusable behavior into `shared` when both frontends could need it.
+- Add new end-user commands in `nadr/src/cli/cmds.rs` and dispatch them from `nadr/src/main.rs`.
+- Keep orchestration in `nadr/src/lib.rs` small; move reusable behavior into `shared` when both frontends could need it.
 - Add new venv lifecycle behavior behind `shared/src/virtualenv/venvtraits.rs` and implement it in `shared/src/virtualenv/uvvenv.rs` or another concrete type.
 - Keep OS-specific process and package-manager logic inside `shared/src/core/processes.rs`, `shared/src/uv/uvctrl.rs`, and `shared/src/utility/constants.rs`.
 - Prefer updating TUI state and UI rendering in `tui/src/app.rs` and `tui/src/ui.rs` without pulling terminal concerns into `shared`.

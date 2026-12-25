@@ -1,4 +1,4 @@
-use crate::error::{PylotError, Result};
+use crate::error::{NadrError, Result};
 use std::process::{Command as StdCommand, Stdio};
 use tokio::{
     io::{AsyncBufRead, AsyncBufReadExt, BufReader},
@@ -60,7 +60,7 @@ impl Shell {
 ///
 /// # Errors
 ///
-/// Returns [`PylotError::CommandExecution`] if the process cannot be spawned.
+/// Returns [`NadrError::CommandExecution`] if the process cannot be spawned.
 pub fn create_child_cmd(cmd: &str, args: &[&str], run: &str) -> Result<Child> {
     let mut cmd = Command::new(cmd);
     if !run.is_empty() {
@@ -70,7 +70,7 @@ pub fn create_child_cmd(cmd: &str, args: &[&str], run: &str) -> Result<Child> {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|e| PylotError::CommandExecution(format!("Failed to execute command: {}", e)))
+        .map_err(|e| NadrError::CommandExecution(format!("Failed to execute command: {}", e)))
 }
 
 /// Activate a virtual environment by spawning a new shell with the environment
@@ -83,7 +83,7 @@ pub fn create_child_cmd(cmd: &str, args: &[&str], run: &str) -> Result<Child> {
 ///
 /// # Errors
 ///
-/// Returns [`PylotError::CommandExecution`] if the shell cannot be spawned.
+/// Returns [`NadrError::CommandExecution`] if the shell cannot be spawned.
 pub fn activate_venv_shell(cmd: &str, args: Vec<String>) -> Result<()> {
     #[cfg(unix)]
     {
@@ -93,7 +93,7 @@ pub fn activate_venv_shell(cmd: &str, args: Vec<String>) -> Result<()> {
         // The exec() call never returns on success, only on error.
         let error = StdCommand::new(cmd).arg("-c").args(args).exec();
 
-        Err(PylotError::CommandExecution(format!(
+        Err(NadrError::CommandExecution(format!(
             "Failed to execute shell: {}",
             error
         )))
@@ -118,7 +118,7 @@ pub fn activate_venv_shell(cmd: &str, args: Vec<String>) -> Result<()> {
             .args(args)
             .creation_flags(0x00000200)
             .spawn()
-            .map_err(|e| PylotError::CommandExecution(format!("Failed to spawn process: {}", e)))?;
+            .map_err(|e| NadrError::CommandExecution(format!("Failed to spawn process: {}", e)))?;
 
         CHILD_PID.store(child.id(), Ordering::SeqCst);
 
@@ -143,7 +143,7 @@ pub fn activate_venv_shell(cmd: &str, args: Vec<String>) -> Result<()> {
 
         child
             .wait()
-            .map_err(|e| PylotError::CommandExecution(format!("Failed to wait for child: {}", e)))?;
+            .map_err(|e| NadrError::CommandExecution(format!("Failed to wait for child: {}", e)))?;
 
         // Clear the PID so a stale Ctrl-C after the shell exits is a no-op.
         CHILD_PID.store(0, Ordering::SeqCst);
@@ -222,17 +222,17 @@ where
 ///
 /// # Errors
 ///
-/// Returns [`PylotError`] if stdout/stderr cannot be read or if a line
+/// Returns [`NadrError`] if stdout/stderr cannot be read or if a line
 /// contains `"error:"`.
 pub async fn run_command(child: &mut Child) -> Result<()> {
     let stdout = child
         .stdout
         .take()
-        .ok_or_else(|| PylotError::CommandExecution("Failed to open stdout".to_string()))?;
+        .ok_or_else(|| NadrError::CommandExecution("Failed to open stdout".to_string()))?;
     let stderr = child
         .stderr
         .take()
-        .ok_or_else(|| PylotError::CommandExecution("Failed to open stderr".to_string()))?;
+        .ok_or_else(|| NadrError::CommandExecution("Failed to open stderr".to_string()))?;
 
     let stdout_reader = BufReader::new(stdout);
     let stderr_reader = BufReader::new(stderr);
@@ -255,14 +255,14 @@ pub async fn run_command(child: &mut Child) -> Result<()> {
 ///
 /// # Errors
 ///
-/// Returns [`PylotError::EnvVarNotSet`] on Unix when the `SHELL` variable is
-/// not set, or [`PylotError::CommandExecution`] on Windows if the parent
+/// Returns [`NadrError::EnvVarNotSet`] on Unix when the `SHELL` variable is
+/// not set, or [`NadrError::CommandExecution`] on Windows if the parent
 /// process cannot be determined.
 pub fn get_parent_shell() -> Result<Shell> {
     #[cfg(not(target_os = "windows"))]
     {
         let shell = std::env::var("SHELL").map_err(|_| {
-            PylotError::EnvVarNotSet("SHELL environment variable is not set".to_string())
+            NadrError::EnvVarNotSet("SHELL environment variable is not set".to_string())
         })?;
         // $SHELL holds a full path (e.g. /bin/bash); extract just the filename.
         let name = std::path::Path::new(&shell)
@@ -291,14 +291,14 @@ fn get_parent_shell_windows() -> Result<Shell> {
         .process(current_pid)
         .and_then(|p| p.parent())
         .ok_or_else(|| {
-            PylotError::CommandExecution("Could not find parent process".to_string())
+            NadrError::CommandExecution("Could not find parent process".to_string())
         })?;
 
     let parent_name = sys
         .process(parent_pid)
         .map(|p| p.name().to_string_lossy().into_owned())
         .ok_or_else(|| {
-            PylotError::CommandExecution("Could not read parent process name".to_string())
+            NadrError::CommandExecution("Could not read parent process name".to_string())
         })?;
 
     Ok(Shell::from_process_name(&parent_name))

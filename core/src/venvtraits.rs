@@ -6,7 +6,7 @@ pub trait Create {
     ///
     /// # Errors
     ///
-    /// Returns [`PylotError`](crate::error::PylotError) if the environment
+    /// Returns [`NadrError`](crate::error::NadrError) if the environment
     /// already exists, the `uv` command fails, or an I/O error occurs.
     fn create(&self) -> impl std::future::Future<Output = Result<()>>;
 }
@@ -20,7 +20,7 @@ pub trait Delete {
     ///
     /// # Errors
     ///
-    /// Returns [`PylotError`](crate::error::PylotError) if the user cancels,
+    /// Returns [`NadrError`](crate::error::NadrError) if the user cancels,
     /// the environment does not exist, or an I/O error occurs.
     fn delete<R: std::io::Read>(
         &self,
@@ -38,7 +38,7 @@ pub trait Activate {
     ///
     /// # Errors
     ///
-    /// Returns [`PylotError`](crate::error::PylotError) if the shell process
+    /// Returns [`NadrError`](crate::error::NadrError) if the shell process
     /// cannot be spawned or the activation command fails.
     fn activate(&self) -> impl std::future::Future<Output = Result<()>>;
 }

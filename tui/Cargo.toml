@@ -1,14 +1,14 @@
 [package]
-name = "pylot-tui"
+name = "nadr-tui"
 version = "0.7.0"
 edition = "2021"
 authors = ["Fulrix"]
 
 [lib]
-name = "pylot_tui"
+name = "nadr_tui"
 
 [dependencies]
-pylot-shared = { workspace = true }
+nadr-shared = { workspace = true }
 tokio = { workspace = true, features = ["time", "sync"] }
 log = { workspace = true }
 ratatui = { workspace = true }

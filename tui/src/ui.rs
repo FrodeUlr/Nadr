@@ -62,7 +62,7 @@ fn draw_tabs(frame: &mut Frame, app: &App, area: ratatui::layout::Rect) {
         .block(
             Block::default()
                 .borders(Borders::ALL)
-                .title(" Pylot TUI ")
+                .title(" Nadr TUI ")
                 .title_alignment(Alignment::Center),
         )
         .select(selected)
@@ -190,7 +190,7 @@ fn draw_venv_detail(frame: &mut Frame, app: &App, area: ratatui::layout::Rect) {
         .constraints([Constraint::Length(meta_height), Constraint::Min(0)])
         .split(inner);
 
-    let display_path = pylot_shared::utils::shorten_home_path(venv.path.as_str());
+    let display_path = nadr_shared::utils::shorten_home_path(venv.path.as_str());
     let version_text = if venv.python_version.is_empty() {
         "unknown".to_string()
     } else {
@@ -989,7 +989,7 @@ mod tests {
     use crate::app::App;
     use crate::create_dialog::CreateDialog;
     use crate::dialogs::ConfirmDialog;
-    use pylot_shared::uvvenv::UvVenv;
+    use nadr_shared::uvvenv::UvVenv;
     use ratatui::{backend::TestBackend, Terminal};
     use std::borrow::Cow;
     use std::time::Instant;

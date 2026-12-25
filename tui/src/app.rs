@@ -1,6 +1,6 @@
 use std::time::Instant;
 
-use pylot_shared::virtualenv::uvvenv::UvVenv;
+use nadr_shared::virtualenv::uvvenv::UvVenv;
 
 use crate::actions::{UvAction, VenvAction};
 use crate::create_dialog::CreateDialog;
@@ -265,7 +265,7 @@ mod tests {
     // ── Navigation with venvs ────────────────────────────────────────────────
 
     fn make_app_with_venvs<'a>() -> App<'a> {
-        use pylot_shared::uvvenv::UvVenv;
+        use nadr_shared::uvvenv::UvVenv;
         use std::borrow::Cow;
         let venvs = vec![
             UvVenv::new(
