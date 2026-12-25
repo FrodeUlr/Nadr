@@ -1,4 +1,4 @@
-//! TUI module for Pylot
+//! TUI module for Nadr
 //!
 //! Provides a terminal user interface to manage virtual environments and UV.
 
@@ -21,10 +21,10 @@ use crossterm::{
     terminal::{disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen},
 };
 use futures::StreamExt;
-use pylot_shared::constants::DEFAULT_PYTHON_VERSION;
-use pylot_shared::uvvenv::UvVenv;
-use pylot_shared::venvtraits::{Activate, Create, Delete};
-use pylot_shared::{uvctrl, venvmanager};
+use nadr_shared::constants::DEFAULT_PYTHON_VERSION;
+use nadr_shared::uvvenv::UvVenv;
+use nadr_shared::venvtraits::{Activate, Create, Delete};
+use nadr_shared::{uvctrl, venvmanager};
 use ratatui::{backend::CrosstermBackend, Terminal};
 use std::borrow::Cow;
 use std::io;
@@ -38,7 +38,7 @@ use tokio::sync::oneshot;
 ///
 /// # Examples
 /// ```no_run
-/// use pylot_tui::run;
+/// use nadr_tui::run;
 /// run();
 /// ```
 pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
@@ -250,7 +250,7 @@ fn spawn_uv_task(
 fn spawn_venv_task(
     app: &mut App,
     label: String,
-    fut: impl std::future::Future<Output = pylot_shared::error::Result<()>> + Send + 'static,
+    fut: impl std::future::Future<Output = nadr_shared::error::Result<()>> + Send + 'static,
 ) {
     let (tx, rx) = oneshot::channel::<Result<(), String>>();
     tokio::spawn(async move {
@@ -519,7 +519,7 @@ where
                                 venv.create().await?;
                                 if let Some(ref path) = req_file_opt {
                                     venv.install_from_requirements(path).await.map_err(|e| {
-                                        pylot_shared::error::PylotError::Other(format!(
+                                        nadr_shared::error::NadrError::Other(format!(
                                             "Venv created; requirements install failed: {}",
                                             e
                                         ))
@@ -742,7 +742,7 @@ where
 }
 
 async fn get_uv_version() -> Option<String> {
-    use pylot_shared::infra::processes;
+    use nadr_shared::infra::processes;
     // Use `uv --version` (the flag form) – `uv version` is a project-version
     // subcommand that exits non-zero outside a project.
     let child = processes::create_child_cmd("uv", &["--version"], "").ok()?;
@@ -774,7 +774,7 @@ async fn get_uv_version() -> Option<String> {
 /// Returns `Some(version_string)` (e.g. `"0.11.3"`) in both cases, or `None`
 /// on any error.
 async fn get_latest_uv_version() -> Option<String> {
-    use pylot_shared::infra::processes;
+    use nadr_shared::infra::processes;
     let child = processes::create_child_cmd("uv", &["self", "update", "--dry-run"], "").ok()?;
     let output = child.wait_with_output().await.ok()?;
     // UV writes its dry-run output to stderr.
@@ -891,7 +891,7 @@ mod tests {
         let mut app = make_empty_app();
         assert!(!app.is_busy());
         spawn_venv_task(&mut app, "Venv task".to_string(), async {
-            Ok::<(), pylot_shared::error::PylotError>(())
+            Ok::<(), nadr_shared::error::NadrError>(())
         });
         assert!(app.is_busy());
         assert_eq!(app.bg_task_name.as_deref(), Some("Venv task"));

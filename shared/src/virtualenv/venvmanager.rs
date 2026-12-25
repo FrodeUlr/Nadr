@@ -1,7 +1,7 @@
 use super::uvvenv::{self, UvVenv};
 use crate::{
     constants::{UNIX_PYTHON3_EXEC, UNIX_PYTHON_EXEC, WIN_PYTHON_EXEC},
-    error::{PylotError, Result},
+    error::{NadrError, Result},
     settings,
 };
 use comfy_table::{
@@ -64,8 +64,8 @@ impl<'a> VenvManager {
     ///
     /// # Errors
     ///
-    /// Returns [`PylotError::VenvNotFound`] when no environments exist, or
-    /// [`PylotError::Cancelled`] when the user chooses to cancel the
+    /// Returns [`NadrError::VenvNotFound`] when no environments exist, or
+    /// [`NadrError::Cancelled`] when the user chooses to cancel the
     /// interactive selection.
     pub async fn find_venv<R: std::io::Read>(
         &'a self,
@@ -85,7 +85,7 @@ impl<'a> VenvManager {
                 let mut venvs = self.list().await;
                 if venvs.is_empty() {
                     log::warn!("No virtual environments found");
-                    return Err(PylotError::VenvNotFound(
+                    return Err(NadrError::VenvNotFound(
                         "No virtual environments found".to_string(),
                     ));
                 }
@@ -106,7 +106,7 @@ impl<'a> VenvManager {
                         false,
                     ),
                     Err(_) => {
-                        return Err(PylotError::Cancelled);
+                        return Err(NadrError::Cancelled);
                     }
                 }
             }

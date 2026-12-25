@@ -143,7 +143,7 @@ impl CreateDialog {
     pub fn effective_version(&self) -> String {
         let v = self.version.trim();
         if v.is_empty() {
-            pylot_shared::constants::DEFAULT_PYTHON_VERSION.to_string()
+            nadr_shared::constants::DEFAULT_PYTHON_VERSION.to_string()
         } else {
             v.to_string()
         }
@@ -217,7 +217,7 @@ mod tests {
         // Blank version falls back to DEFAULT_PYTHON_VERSION.
         assert_eq!(
             d2.effective_version(),
-            pylot_shared::constants::DEFAULT_PYTHON_VERSION
+            nadr_shared::constants::DEFAULT_PYTHON_VERSION
         );
     }
 

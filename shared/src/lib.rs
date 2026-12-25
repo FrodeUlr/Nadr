@@ -1,7 +1,7 @@
-//! Infrastructure and shared services for the Pylot workspace.
+//! Infrastructure and shared services for the Nadr workspace.
 //!
-//! `pylot-shared` collects every reusable module that both the CLI (`pylot`)
-//! and the TUI (`pylot-tui`) depend on:
+//! `nadr-shared` collects every reusable module that both the CLI (`nadr`)
+//! and the TUI (`nadr-tui`) depend on:
 //!
 //! | Module | Purpose |
 //! |--------|---------|
@@ -14,7 +14,7 @@
 //! | [`virtualenv::venvtraits`] | Re-export of the [`Create`](virtualenv::venvtraits::Create) / [`Delete`](virtualenv::venvtraits::Delete) / [`Activate`](virtualenv::venvtraits::Activate) traits |
 //! | [`utility::utils`] | Confirmation prompts, requirements-file parsing, path helpers |
 //! | [`utility::constants`] | Platform constants (commands, paths, error messages) |
-//! | [`error`] | Re-export of [`PylotError`] and the [`Result`] alias |
+//! | [`error`] | Re-export of [`NadrError`] and the [`Result`] alias |
 
 pub mod cfg;
 pub mod infra;
@@ -25,7 +25,7 @@ pub mod virtualenv;
 
 pub use cfg::{logger, settings};
 pub use infra::processes;
-pub use error::{PylotError, Result};
+pub use error::{NadrError, Result};
 pub use utility::{constants, utils};
 pub use uv::uvctrl;
 pub use virtualenv::{uvvenv, venvmanager, venvtraits};

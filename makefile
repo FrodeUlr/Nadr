@@ -1,11 +1,11 @@
-PROJECT_NAME = pylot
+PROJECT_NAME = nadr
 
 ifeq ($(OS),Windows_NT)
 	TARGET_DIR = target/release
 	CARGO_FLAGS = --release
 	MKDIR_CMD = powershell -NoProfile mkdir dist -Force
 	COPY_CMD = powershell -NoProfile cp
-	PROJECT_NAME = pylot.exe
+	PROJECT_NAME = nadr.exe
 	YELLOW = Yellow
 	GREEN = Green
 else
@@ -83,19 +83,19 @@ clean:
 
 install:
 	@$(call echo_line,--- Installing $(PROJECT_NAME) ---,GREEN)
-	@cargo install --path pylot
+	@cargo install --path nadr
 
 package: build
 	@$(call echo_line,--- Copy build files to /dist ---,GREEN)
 	@$(MKDIR_CMD)
 	@$(COPY_CMD) $(TARGET_DIR)/$(PROJECT_NAME) dist/
-	@$(COPY_CMD) pylot/settings.toml dist/
+	@$(COPY_CMD) nadr/settings.toml dist/
 
 rebuild: clean build
 
 debug:
 	@cargo build
-	@$(COPY_CMD) pylot/settings.toml target/debug/
+	@$(COPY_CMD) nadr/settings.toml target/debug/
 
 doc:
 	@$(call echo_line,--- Test and create docs ---,GREEN)

@@ -1,4 +1,4 @@
-use crate::error::{PylotError, Result};
+use crate::error::{NadrError, Result};
 use crate::{
     constants::{DEFAULT_VENV_HOME, ERROR_VENV_NOT_EXISTS, POWERSHELL_CMD, PWSH_CMD, SH_CMD},
     processes, settings, utils, uvctrl,
@@ -66,7 +66,7 @@ impl<'a> Create for UvVenv<'a> {
         // Create directory if it doesn't exist
         async_fs::create_dir_all(&path)
             .await
-            .map_err(PylotError::Io)?;
+            .map_err(NadrError::Io)?;
 
         let args = ["venv", &self.name, "--python", self.python_version.as_str()];
         log::info!("Creating virtual environment: {}", self.name);
@@ -79,17 +79,17 @@ impl<'a> Create for UvVenv<'a> {
             .stderr(std::process::Stdio::piped())
             .spawn()
             .map_err(|e| {
-                PylotError::CommandExecution(format!("Failed to spawn uv command: {}", e))
+                NadrError::CommandExecution(format!("Failed to spawn uv command: {}", e))
             })?;
 
         let stdout = child
             .stdout
             .take()
-            .ok_or_else(|| PylotError::CommandExecution("Failed to open stdout".to_string()))?;
+            .ok_or_else(|| NadrError::CommandExecution("Failed to open stdout".to_string()))?;
         let stderr = child
             .stderr
             .take()
-            .ok_or_else(|| PylotError::CommandExecution("Failed to open stderr".to_string()))?;
+            .ok_or_else(|| NadrError::CommandExecution("Failed to open stderr".to_string()))?;
 
         let stdout_reader = tokio::io::BufReader::new(stdout);
         let stderr_reader = tokio::io::BufReader::new(stderr);
@@ -101,7 +101,7 @@ impl<'a> Create for UvVenv<'a> {
             |line| log::warn!("{}", line),
         )
         .await
-        .map_err(|e| PylotError::CommandExecution(e.to_string()))?;
+        .map_err(|e| NadrError::CommandExecution(e.to_string()))?;
 
         let mut pkgs = self.packages.clone();
         if self.default {
@@ -132,7 +132,7 @@ impl<'a> Delete for UvVenv<'a> {
         let venv_path = format!("{}/{}", path, self.name);
 
         if !async_fs::try_exists(&venv_path).await.unwrap_or(false) {
-            return Err(PylotError::VenvNotFound(ERROR_VENV_NOT_EXISTS.to_string()));
+            return Err(NadrError::VenvNotFound(ERROR_VENV_NOT_EXISTS.to_string()));
         }
 
         let mut choice = !confirm;
@@ -153,7 +153,7 @@ impl<'a> Delete for UvVenv<'a> {
 
         async_fs::remove_dir_all(venv_path)
             .await
-            .map_err(PylotError::Io)?;
+            .map_err(NadrError::Io)?;
 
         Ok(())
     }
@@ -167,7 +167,7 @@ impl<'a> Activate for UvVenv<'a> {
         let (shell, cmd, path) = self.get_shell_cmd()?;
 
         if !async_fs::try_exists(&path).await.unwrap_or(false) {
-            return Err(PylotError::VenvNotFound(ERROR_VENV_NOT_EXISTS.to_string()));
+            return Err(NadrError::VenvNotFound(ERROR_VENV_NOT_EXISTS.to_string()));
         }
 
         log::info!("\nActivating virtual environment: {}", self.name);
@@ -178,7 +178,7 @@ impl<'a> Activate for UvVenv<'a> {
         );
 
         processes::activate_venv_shell(shell.executable(), cmd)
-            .map_err(|e| PylotError::CommandExecution(e.to_string()))
+            .map_err(|e| NadrError::CommandExecution(e.to_string()))
     }
 }
 
@@ -211,7 +211,7 @@ impl<'a> UvVenv<'a> {
     /// Returns an error if the name contains invalid characters
     pub fn validate_venv_name(name: &str) -> Result<()> {
         if name.is_empty() {
-            return Err(PylotError::InvalidVenvName(
+            return Err(NadrError::InvalidVenvName(
                 "Virtual environment name cannot be empty".to_string(),
             ));
         }
@@ -221,7 +221,7 @@ impl<'a> UvVenv<'a> {
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
         {
-            return Err(PylotError::InvalidVenvName(format!(
+            return Err(NadrError::InvalidVenvName(format!(
                 "Virtual environment name '{}' contains invalid characters. Only alphanumeric, hyphens, and underscores are allowed",
                 name
             )));
@@ -234,7 +234,7 @@ impl<'a> UvVenv<'a> {
     /// Returns an error if the name contains potentially dangerous characters
     pub fn validate_package_name(package: &str) -> Result<()> {
         if package.is_empty() {
-            return Err(PylotError::InvalidPackageName(
+            return Err(NadrError::InvalidPackageName(
                 "Package name cannot be empty".to_string(),
             ));
         }
@@ -244,7 +244,7 @@ impl<'a> UvVenv<'a> {
             '&', '|', ';', '$', '`', '\n', '\r', '<', '>', '(', ')', '{', '}',
         ];
         if package.chars().any(|c| dangerous_chars.contains(&c)) {
-            return Err(PylotError::InvalidPackageName(format!(
+            return Err(NadrError::InvalidPackageName(format!(
                 "Package name '{}' contains invalid characters",
                 package
             )));
@@ -352,7 +352,7 @@ impl<'a> UvVenv<'a> {
     /// Note: backslashes should be normalized to forward slashes before calling this.
     pub fn validate_req_file_path(path: &str) -> Result<()> {
         if path.is_empty() {
-            return Err(PylotError::PathError(
+            return Err(NadrError::PathError(
                 "Requirements file path cannot be empty".to_string(),
             ));
         }
@@ -361,7 +361,7 @@ impl<'a> UvVenv<'a> {
             '&', '|', ';', '$', '`', '\n', '\r', '<', '>', '(', ')', '{', '}', '"', '\'',
         ];
         if path.chars().any(|c| dangerous_chars.contains(&c)) {
-            return Err(PylotError::PathError(format!(
+            return Err(NadrError::PathError(format!(
                 "Requirements file path '{}' contains invalid characters",
                 path
             )));
@@ -382,7 +382,7 @@ impl<'a> UvVenv<'a> {
         let expanded_path = shellexpand::tilde(&normalized).to_string();
 
         if !async_fs::try_exists(&expanded_path).await.unwrap_or(false) {
-            return Err(PylotError::PathError(format!(
+            return Err(NadrError::PathError(format!(
                 "Requirements file not found: {}",
                 expanded_path
             )));
@@ -422,17 +422,17 @@ impl<'a> UvVenv<'a> {
             .stderr(std::process::Stdio::piped())
             .spawn()
             .map_err(|e| {
-                PylotError::CommandExecution(format!("Failed to install from requirements: {}", e))
+                NadrError::CommandExecution(format!("Failed to install from requirements: {}", e))
             })?;
 
         let stdout = child
             .stdout
             .take()
-            .ok_or_else(|| PylotError::CommandExecution("Failed to open stdout".to_string()))?;
+            .ok_or_else(|| NadrError::CommandExecution("Failed to open stdout".to_string()))?;
         let stderr = child
             .stderr
             .take()
-            .ok_or_else(|| PylotError::CommandExecution("Failed to open stderr".to_string()))?;
+            .ok_or_else(|| NadrError::CommandExecution("Failed to open stderr".to_string()))?;
 
         let stdout_reader = tokio::io::BufReader::new(stdout);
         let stderr_reader = tokio::io::BufReader::new(stderr);
@@ -445,7 +445,7 @@ impl<'a> UvVenv<'a> {
         )
         .await
         .map_err(|e| {
-            PylotError::CommandExecution(format!("Error installing from requirements: {}", e))
+            NadrError::CommandExecution(format!("Error installing from requirements: {}", e))
         })?;
 
         Ok(())
@@ -509,17 +509,17 @@ impl<'a> UvVenv<'a> {
             .stderr(std::process::Stdio::piped())
             .spawn()
             .map_err(|e| {
-                PylotError::CommandExecution(format!("Failed to uninstall packages: {}", e))
+                NadrError::CommandExecution(format!("Failed to uninstall packages: {}", e))
             })?;
 
         let stdout = child
             .stdout
             .take()
-            .ok_or_else(|| PylotError::CommandExecution("Failed to open stdout".to_string()))?;
+            .ok_or_else(|| NadrError::CommandExecution("Failed to open stdout".to_string()))?;
         let stderr = child
             .stderr
             .take()
-            .ok_or_else(|| PylotError::CommandExecution("Failed to open stderr".to_string()))?;
+            .ok_or_else(|| NadrError::CommandExecution("Failed to open stderr".to_string()))?;
 
         let stdout_reader = tokio::io::BufReader::new(stdout);
         let stderr_reader = tokio::io::BufReader::new(stderr);
@@ -531,7 +531,7 @@ impl<'a> UvVenv<'a> {
             |line| log::warn!("{}", line),
         )
         .await
-        .map_err(|e| PylotError::CommandExecution(format!("Error uninstalling packages: {}", e)))?;
+        .map_err(|e| NadrError::CommandExecution(format!("Error uninstalling packages: {}", e)))?;
 
         Ok(())
     }
@@ -587,17 +587,17 @@ impl<'a> UvVenv<'a> {
             .stderr(std::process::Stdio::piped())
             .spawn()
             .map_err(|e| {
-                PylotError::CommandExecution(format!("Failed to install packages: {}", e))
+                NadrError::CommandExecution(format!("Failed to install packages: {}", e))
             })?;
 
         let stdout = child
             .stdout
             .take()
-            .ok_or_else(|| PylotError::CommandExecution("Failed to open stdout".to_string()))?;
+            .ok_or_else(|| NadrError::CommandExecution("Failed to open stdout".to_string()))?;
         let stderr = child
             .stderr
             .take()
-            .ok_or_else(|| PylotError::CommandExecution("Failed to open stderr".to_string()))?;
+            .ok_or_else(|| NadrError::CommandExecution("Failed to open stderr".to_string()))?;
 
         let stdout_reader = tokio::io::BufReader::new(stdout);
         let stderr_reader = tokio::io::BufReader::new(stderr);
@@ -609,7 +609,7 @@ impl<'a> UvVenv<'a> {
             |line| log::warn!("{}", line),
         )
         .await
-        .map_err(|e| PylotError::CommandExecution(format!("Error installing packages: {}", e)))?;
+        .map_err(|e| NadrError::CommandExecution(format!("Error installing packages: {}", e)))?;
 
         Ok(())
     }
@@ -1086,7 +1086,7 @@ mod tests {
 
         let result = venv.delete(std::io::Cursor::new(""), false).await;
         assert!(result.is_err());
-        assert!(matches!(result.unwrap_err(), PylotError::VenvNotFound(_)));
+        assert!(matches!(result.unwrap_err(), NadrError::VenvNotFound(_)));
     }
 
     #[tokio::test]
@@ -1105,7 +1105,7 @@ mod tests {
         assert!(result.is_err());
         assert!(matches!(
             result.unwrap_err(),
-            PylotError::InvalidVenvName(_)
+            NadrError::InvalidVenvName(_)
         ));
     }
 
@@ -1227,7 +1227,7 @@ mod tests {
             .install_from_requirements("/tmp/nonexistent_req_xyz_abc_123.txt")
             .await;
         assert!(result.is_err());
-        assert!(matches!(result.unwrap_err(), PylotError::PathError(_)));
+        assert!(matches!(result.unwrap_err(), NadrError::PathError(_)));
     }
 
     #[tokio::test]
@@ -1245,7 +1245,7 @@ mod tests {
             .install_from_requirements("C:\\Users\\user\\nonexistent_req.txt")
             .await;
         assert!(result.is_err());
-        assert!(matches!(result.unwrap_err(), PylotError::PathError(_)));
+        assert!(matches!(result.unwrap_err(), NadrError::PathError(_)));
     }
 
     // ── activate ──────────────────────────────────────────────────────────────
@@ -1284,6 +1284,6 @@ mod tests {
 
         let result = venv.activate().await;
         assert!(result.is_err());
-        assert!(matches!(result.unwrap_err(), PylotError::VenvNotFound(_)));
+        assert!(matches!(result.unwrap_err(), NadrError::VenvNotFound(_)));
     }
 }

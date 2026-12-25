@@ -1,9 +1,11 @@
-# Pylot
+# Nadr
 
-[![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/FrodeUlr/pylot/rust.yml?branch=main&style=for-the-badge&logo=github)](https://github.com/FrodeUlr/Pylot/actions/workflows/rust.yml)
-[![Codecov](https://img.shields.io/codecov/c/github/FrodeUlr/Pylot?style=for-the-badge&logo=codecov&label=CODECOV)](https://codecov.io/github/FrodeUlr/Pylot)
+[![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/FrodeUlr/nadr/rust.yml?branch=main&style=for-the-badge&logo=github)](https://github.com/FrodeUlr/Nadr/actions/workflows/rust.yml)
+[![Codecov](https://img.shields.io/codecov/c/github/FrodeUlr/Nadr?style=for-the-badge&logo=codecov&label=CODECOV)](https://codecov.io/github/FrodeUlr/Nadr)
 
-Pylot is a Rust workspace for managing Python virtual environments built with Astral UV.
+Nadr is a Rust workspace for managing Python virtual environments built with Astral UV.
+
+The name comes from Old Norse *naðr*, meaning “snake” or “adder” ([Cleasby–Vigfusson Old Norse Dictionary](https://cleasby-vigfusson-dictionary.vercel.app/word/nadr)).
 
 ## Table of Contents
 
@@ -42,31 +44,31 @@ It provides:
 - Install packages from a requirements file
 - Apply default packages from configuration
 - Activate or delete environments by name or by interactive selection
-- Launch an interactive TUI with `pylot tui`
+- Launch an interactive TUI with `nadr tui`
 - Generate completion scripts for `bash`, `zsh`, `fish`, `powershell`, and `elvish`
 
 ## Workspace Layout
 
 This repository is split into multiple crates:
 
-- `pylot`: main CLI binary and public library API
-- `pylot-core`: pure core domain types and errors
-- `pylot-shared`: shared configuration, UV integration, environment management, logging, and utilities
-- `pylot-tui`: terminal UI built with `ratatui` and `crossterm`
+- `nadr`: main CLI binary and public library API
+- `nadr-core`: pure core domain types and errors
+- `nadr-shared`: shared configuration, UV integration, environment management, logging, and utilities
+- `nadr-tui`: terminal UI built with `ratatui` and `crossterm`
 
 ## Installation
 
 ### Prerequisites
 
 - Rust toolchain
-- UV is optional at install time because Pylot can install it for you
+- UV is optional at install time because Nadr can install it for you
 
 ### Install From GitHub
 
 Install the latest version directly from the GitHub repository:
 
 ```bash
-cargo install --git https://github.com/FrodeUlr/Pylot pylot
+cargo install --git https://github.com/FrodeUlr/Nadr nadr
 ```
 
 ### Install From Source
@@ -74,7 +76,7 @@ cargo install --git https://github.com/FrodeUlr/Pylot pylot
 Install the CLI from a local clone of the workspace:
 
 ```bash
-cargo install --path pylot
+cargo install --path nadr
 ```
 
 ### Local Development Run
@@ -82,13 +84,13 @@ cargo install --path pylot
 Run the CLI directly from the workspace:
 
 ```bash
-cargo run -p pylot -- --help
+cargo run -p nadr -- --help
 ```
 
 Run a specific command:
 
 ```bash
-cargo run -p pylot -- venv list
+cargo run -p nadr -- venv list
 ```
 
 ### Packaged Build
@@ -101,12 +103,12 @@ make package
 
 ## Configuration
 
-Pylot reads `settings.toml` from the same directory as the executable.
+Nadr reads `settings.toml` from the same directory as the executable.
 
-The repository includes a sample configuration at `pylot/settings.toml`:
+The repository includes a sample configuration at `nadr/settings.toml`:
 
 ```toml
-venvs_path = "~/pylot/venvs"
+venvs_path = "~/nadr/venvs"
 default_pkgs = [
   "neovim",
   "pyvim",
@@ -120,20 +122,24 @@ default_pkgs = [
 
 Settings currently support:
 
-- `venvs_path`: where Pylot stores managed virtual environments
+- `venvs_path`: where Nadr stores managed virtual environments
 - `default_pkgs`: packages installed when `--default` is used during creation
+
+When upgrading an existing installation, keep its `settings.toml` or set
+`venvs_path` to the existing environments directory to continue using those environments.
+The new default does not move existing environments.
 
 ### Important For Local Development
 
-Because settings are loaded relative to the compiled executable, `cargo run -p pylot` looks for `settings.toml` in `target/debug/`.
+Because settings are loaded relative to the compiled executable, `cargo run -p nadr` looks for `settings.toml` in `target/debug/`.
 
 You have three practical options during development:
 
-1. run `make debug` to copy `pylot/settings.toml` into `target/debug/`
+1. run `make debug` to copy `nadr/settings.toml` into `target/debug/`
 2. run `make package` and execute the binary from `dist/`
-3. manually copy `pylot/settings.toml` next to the compiled executable
+3. manually copy `nadr/settings.toml` next to the compiled executable
 
-If no settings file is found, Pylot falls back to defaults and prints a warning.
+If no settings file is found, Nadr falls back to defaults and prints a warning.
 
 ## Usage
 
@@ -142,34 +148,34 @@ If no settings file is found, Pylot falls back to defaults and prints a warning.
 Check whether UV is installed:
 
 ```bash
-pylot uv check
+nadr uv check
 ```
 
 Install UV:
 
 ```bash
-pylot uv install
+nadr uv install
 ```
 
 Update UV:
 
 ```bash
-pylot uv update
+nadr uv update
 ```
 
 Uninstall UV:
 
 ```bash
-pylot uv uninstall
+nadr uv uninstall
 ```
 
 Aliases:
 
 ```bash
-pylot u c
-pylot u i
-pylot u up
-pylot u u
+nadr u c
+nadr u i
+nadr u up
+nadr u u
 ```
 
 ### Virtual Environment Management
@@ -177,60 +183,60 @@ pylot u u
 Create a virtual environment with a specific Python version and packages:
 
 ```bash
-pylot venv create myenv --python-version 3.11 --packages requests numpy
+nadr venv create myenv --python-version 3.11 --packages requests numpy
 ```
 
 Create a virtual environment using default packages from `settings.toml`:
 
 ```bash
-pylot venv create myenv --default
+nadr venv create myenv --default
 ```
 
 Create a virtual environment and install from a requirements file:
 
 ```bash
-pylot venv create myenv --requirements requirements.txt
+nadr venv create myenv --requirements requirements.txt
 ```
 
 List environments:
 
 ```bash
-pylot venv list
+nadr venv list
 ```
 
 Activate an environment by name:
 
 ```bash
-pylot venv activate myenv
+nadr venv activate myenv
 ```
 
 Activate interactively:
 
 ```bash
-pylot venv activate
+nadr venv activate
 ```
 
 Delete an environment by name:
 
 ```bash
-pylot venv delete myenv
+nadr venv delete myenv
 ```
 
 Delete interactively:
 
 ```bash
-pylot venv delete
+nadr venv delete
 ```
 
 Short aliases:
 
 ```bash
-pylot v c myenv -v 3.11 -p requests numpy
-pylot v l
-pylot v ls
-pylot v a myenv
-pylot v d myenv
-pylot v del myenv
+nadr v c myenv -v 3.11 -p requests numpy
+nadr v l
+nadr v ls
+nadr v a myenv
+nadr v d myenv
+nadr v del myenv
 ```
 
 ### TUI
@@ -238,7 +244,7 @@ pylot v del myenv
 Launch the terminal UI:
 
 ```bash
-pylot tui
+nadr tui
 ```
 
 The TUI has two tabs: **Environments** and **UV**.
@@ -274,37 +280,37 @@ The TUI has two tabs: **Environments** and **UV**.
 Generate completions for supported shells:
 
 ```bash
-pylot complete bash
-pylot complete zsh
-pylot complete fish
-pylot complete powershell
-pylot complete elvish
+nadr complete bash
+nadr complete zsh
+nadr complete fish
+nadr complete powershell
+nadr complete elvish
 ```
 
 Short alias:
 
 ```bash
-pylot c bash
-pylot c zsh
+nadr c bash
+nadr c zsh
 ```
 
 Examples:
 
 ```bash
 # bash
-pylot complete bash > ~/.pylot-completion.bash
+nadr complete bash > ~/.nadr-completion.bash
 
 # zsh
-pylot complete zsh > ~/.pylot-completion.zsh
+nadr complete zsh > ~/.nadr-completion.zsh
 
 # fish
-pylot complete fish > ~/.config/fish/completions/pylot.fish
+nadr complete fish > ~/.config/fish/completions/nadr.fish
 ```
 
 PowerShell:
 
 ```powershell
-pylot complete powershell | Out-String | Invoke-Expression
+nadr complete powershell | Out-String | Invoke-Expression
 ```
 
 ## Development

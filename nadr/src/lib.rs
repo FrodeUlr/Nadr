@@ -1,14 +1,14 @@
 //! A CLI to manage Python virtual environments using Astral UV
 //!
-//! [![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/FrodeUlr/pylot/rust.yml?branch=main&style=for-the-badge&logo=github)](https://github.com/FrodeUlr/Pylot) [![Codecov](https://img.shields.io/codecov/c/github/FrodeUlr/Pylot?style=for-the-badge&logo=codecov&label=CODECOV)](https://codecov.io/github/FrodeUlr/pylot)
+//! [![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/FrodeUlr/nadr/rust.yml?branch=main&style=for-the-badge&logo=github)](https://github.com/FrodeUlr/Nadr) [![Codecov](https://img.shields.io/codecov/c/github/FrodeUlr/Nadr?style=for-the-badge&logo=codecov&label=CODECOV)](https://codecov.io/github/FrodeUlr/nadr)
 //!
 pub mod cli;
 
 use std::{borrow::Cow, io};
 
-use pylot_shared::{
+use nadr_shared::{
     constants::{DEFAULT_PYTHON_VERSION, ERROR_CREATING_VENV},
-    error::{PylotError, Result},
+    error::{NadrError, Result},
     utils, uvctrl, uvvenv, venvmanager,
     venvtraits::{Activate, Create, Delete},
 };
@@ -20,7 +20,7 @@ use pylot_shared::{
 ///
 /// # Examples
 /// ```
-/// use pylot::activate;
+/// use nadr::activate;
 /// activate(Some("test_env"));
 /// ```
 pub async fn activate(name: Option<&str>) -> Result<()> {
@@ -37,7 +37,7 @@ pub async fn activate(name: Option<&str>) -> Result<()> {
 ///
 /// # Examples
 /// ```
-/// use pylot::check;
+/// use nadr::check;
 /// check();
 /// ```
 pub async fn check() -> Result<()> {
@@ -45,7 +45,7 @@ pub async fn check() -> Result<()> {
     uvctrl::check("uv")
         .await
         .map(|_| ())
-        .map_err(|e| PylotError::Other(e.to_string()))
+        .map_err(|e| NadrError::Other(e.to_string()))
 }
 
 /// Create a new virtual environment
@@ -62,7 +62,7 @@ pub async fn check() -> Result<()> {
 ///
 /// # Examples
 /// ```
-/// use pylot::create;
+/// use nadr::create;
 ///
 /// // With named_pos:
 /// let numpy = "numpy".to_string();
@@ -84,7 +84,7 @@ pub async fn create(
     uvvenv::UvVenv::validate_venv_name(name)?;
 
     uvctrl::check("uv").await.map_err(|_| {
-        PylotError::Other(format!(
+        NadrError::Other(format!(
             "Astral UV is not installed. Please run '{} uv install' to install it.",
             env!("CARGO_PKG_NAME")
         ))
@@ -93,7 +93,7 @@ pub async fn create(
     let mut pkgs = packages.unwrap_or_default();
 
     if venvmanager::VENVMANAGER.check_if_exists(name).await {
-        return Err(PylotError::VenvExists(format!(
+        return Err(NadrError::VenvExists(format!(
             "A virtual environment with the name {} already exists",
             name
         )));
@@ -121,7 +121,7 @@ pub async fn create(
         Err(e) => {
             // Try to clean up failed venv creation
             let _ = venv.delete(io::stdin(), false).await;
-            Err(PylotError::Other(format!("{}: {}", ERROR_CREATING_VENV, e)))
+            Err(NadrError::Other(format!("{}: {}", ERROR_CREATING_VENV, e)))
         }
     }
 }
@@ -133,7 +133,7 @@ async fn update_packages_from_requirements(
     if !requirements.is_empty() {
         let read_pkgs = utils::read_requirements_file(requirements)
             .await
-            .map_err(|e| PylotError::Other(e.to_string()))?;
+            .map_err(|e| NadrError::Other(e.to_string()))?;
 
         // Preserve package order while deduplicating
         // This ensures installation order is maintained, which can matter
@@ -159,7 +159,7 @@ async fn update_packages_from_requirements(
 ///
 /// # Examples
 /// ```
-/// use pylot::delete;
+/// use nadr::delete;
 /// use std::io;
 ///
 /// // With name provided:
@@ -191,7 +191,7 @@ pub async fn delete<R: std::io::Read, F: std::io::Read>(
 ///
 /// # Examples
 /// ```
-/// use pylot::install;
+/// use nadr::install;
 /// use std::io;
 ///
 /// install(io::stdin());
@@ -201,7 +201,7 @@ pub async fn install<R: std::io::Read>(input: R) -> Result<()> {
         log::info!("Astral UV is already installed.");
         return Ok(());
     }
-    uvctrl::install(input).await.map_err(PylotError::Other)
+    uvctrl::install(input).await.map_err(NadrError::Other)
 }
 
 /// Update Astral UV
@@ -212,7 +212,7 @@ pub async fn install<R: std::io::Read>(input: R) -> Result<()> {
 ///
 /// # Examples
 /// ```
-/// use pylot::update;
+/// use nadr::update;
 ///
 /// update();
 /// ```
@@ -237,7 +237,7 @@ pub async fn update() {
 ///
 /// # Examples
 /// ```
-/// use pylot::uninstall;
+/// use nadr::uninstall;
 /// use std::io;
 ///
 /// uninstall(io::stdin());
@@ -247,7 +247,7 @@ pub async fn uninstall<R: std::io::Read>(input: R) -> Result<()> {
         log::info!("Astral UV is not installed.");
         return Ok(());
     }
-    uvctrl::uninstall(input).await.map_err(PylotError::Other)
+    uvctrl::uninstall(input).await.map_err(NadrError::Other)
 }
 
 /// List all available virtual environments
@@ -257,7 +257,7 @@ pub async fn uninstall<R: std::io::Read>(input: R) -> Result<()> {
 ///
 /// # Examples
 /// ```
-/// use pylot::list;
+/// use nadr::list;
 ///
 /// list();
 /// ```
@@ -267,7 +267,7 @@ pub async fn list() {
 
 #[cfg(test)]
 mod tests {
-    use pylot_shared::logger;
+    use nadr_shared::logger;
 
     use super::*;
 

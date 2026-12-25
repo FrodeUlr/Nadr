@@ -1,19 +1,19 @@
 [package]
-name = "pylot"
+name = "nadr"
 version = "0.7.0"
 edition = "2021"
 authors = ["Fulrix"]
 
 [lib]
-name = "pylot"
+name = "nadr"
 
 [dependencies]
-pylot-shared = { workspace = true }
+nadr-shared = { workspace = true }
 clap = { workspace = true }
 tokio = { workspace = true }
 clap_complete = { workspace = true }
 log = { workspace = true }
-pylot-tui = { workspace = true }
+nadr-tui = { workspace = true }
 
 [dev-dependencies]
 assert_cmd = "2.2.0"

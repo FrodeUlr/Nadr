@@ -1,12 +1,12 @@
 pub mod cli;
 
 use clap_complete::{generate, Shell};
-use pylot::{activate, check, create, delete, install, list, uninstall, update};
+use nadr::{activate, check, create, delete, install, list, uninstall, update};
 use std::{io, str::FromStr};
 
 use clap::{CommandFactory, Parser};
 use cli::cmds::{Cli, Commands};
-use pylot_shared::{logger, settings};
+use nadr_shared::{logger, settings};
 
 use crate::cli::cmds::{UvCommands, VenvCommands};
 
@@ -22,7 +22,7 @@ async fn main() {
             .and_then(|s| Shell::from_str(s).ok())
             .unwrap_or(Shell::Bash);
         let mut cmd = Cli::command();
-        generate(shell, &mut cmd, "pylot", &mut io::stdout());
+        generate(shell, &mut cmd, "nadr", &mut io::stdout());
         return;
     }
 
@@ -104,7 +104,7 @@ async fn main() {
         }
 
         Some(Commands::Tui) => {
-            if let Err(e) = pylot_tui::run().await {
+            if let Err(e) = nadr_tui::run().await {
                 log::error!("TUI error: {}", e);
             }
         }
@@ -115,7 +115,7 @@ async fn main() {
 mod tests {
     use clap::Parser;
 
-    use pylot::cli::cmds::{Cli, Commands, VenvCommands};
+    use nadr::cli::cmds::{Cli, Commands, VenvCommands};
 
     #[test]
     fn test_activate_command() {

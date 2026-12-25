@@ -1,4 +1,4 @@
-venvs_path = "~/pylot/venvs"
+venvs_path = "~/nadr/venvs"
 default_pkgs = [
   "neovim",
   "pyvim",

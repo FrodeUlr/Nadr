@@ -1,1 +1,1 @@
-pub use pylot_core::venvtraits::{Activate, Create, Delete};
+pub use nadr_core::venvtraits::{Activate, Create, Delete};
