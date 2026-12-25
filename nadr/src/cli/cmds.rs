@@ -11,7 +11,7 @@ use styles::custom_styles;
     propagate_version = true,
     arg_required_else_help = true,
     author = env!("CARGO_PKG_AUTHORS"),
-    about = "A simple CLI to manage Python virtual enviroonments using Astral UV",
+    about = "A simple CLI to manage Python virtual enviroonments using Astral UV (Nadr means “snake” in Old Norse)",
     styles = custom_styles()
 )]
 pub struct Cli {

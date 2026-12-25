@@ -10,6 +10,7 @@ fn test_cli_output_help() {
         .assert()
         .success()
         .stdout(predicate::str::contains("Usage: nadr"))
+        .stdout(predicate::str::contains("Nadr means “snake” in Old Norse"))
         .stdout(predicate::str::contains(
             "A simple CLI to manage Python virtual enviroonments using Astral UV",
         ));

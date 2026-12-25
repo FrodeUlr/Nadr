@@ -5,6 +5,8 @@
 
 Nadr is a Rust workspace for managing Python virtual environments built with Astral UV.
 
+The name comes from Old Norse *naðr*, meaning “snake” or “adder” ([Cleasby–Vigfusson Old Norse Dictionary](https://cleasby-vigfusson-dictionary.vercel.app/word/nadr)).
+
 ## Table of Contents
 
 - [Features](#features)
